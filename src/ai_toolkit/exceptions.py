@@ -13,3 +13,25 @@ class ConfigurationError(ToolkitError):
 
 class SystemInfoError(ToolkitError):
     """Raised when system information cannot be retrieved."""
+
+
+# ─── Day 2: JSON engine exceptions ────────────────────────────────────────────
+
+class JsonEngineError(ToolkitError):
+    """Base class for every JSON processing engine error."""
+
+
+class JsonFileReadError(JsonEngineError):
+    """Raised when a JSON file cannot be opened or read."""
+
+
+class JsonSyntaxError(JsonEngineError):
+    """Raised when a file is not valid JSON."""
+
+
+class JsonStructureError(JsonEngineError):
+    """Raised when parsed JSON does not have the expected record structure."""
+
+
+class ReportExportError(JsonEngineError):
+    """Raised when the analysis report cannot be written to disk."""

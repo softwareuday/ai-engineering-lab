@@ -51,3 +51,48 @@ def test_run_handles_config_error(clean_env: None, monkeypatch: pytest.MonkeyPat
     err = capsys.readouterr().err
     assert exit_code == 2
     assert "Configuration error" in err
+
+# Add to imports at the top of test_cli.py:
+import json
+from pathlib import Path
+
+
+def test_run_analyze_json_command(
+    clean_env: None,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys,
+) -> None:
+    monkeypatch.setenv("TOOLKIT_LOG_LEVEL", "INFO")
+
+    data_file = tmp_path / "data.json"
+    data_file.write_text(
+        json.dumps([{"id": 1}, {"id": 2}, {"id": 2}]),
+        encoding="utf-8",
+    )
+    output_file = tmp_path / "report.json"
+
+    exit_code = run(
+        ["analyze-json", str(data_file), "--unique-key", "id", "--output", str(output_file)]
+    )
+    out = capsys.readouterr().out
+
+    assert exit_code == 0
+    assert "Total records:" in out
+    assert "Duplicate records:" in out
+    assert output_file.exists()
+
+
+def test_run_analyze_json_missing_file(
+    clean_env: None,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys,
+) -> None:
+    monkeypatch.setenv("TOOLKIT_LOG_LEVEL", "INFO")
+
+    exit_code = run(["analyze-json", str(tmp_path / "missing.json")])
+    err = capsys.readouterr().err
+
+    assert exit_code == 1
+    assert "File not found" in err
