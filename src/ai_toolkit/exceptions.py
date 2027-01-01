@@ -35,3 +35,42 @@ class JsonStructureError(JsonEngineError):
 
 class ReportExportError(JsonEngineError):
     """Raised when the analysis report cannot be written to disk."""
+
+
+# ─── Day 3: API client exceptions ─────────────────────────────────────────────
+
+class ApiClientError(ToolkitError):
+    """Base class for every API client error."""
+
+
+class ApiConnectionError(ApiClientError):
+    """Raised when a network connection cannot be established."""
+
+
+class ApiTimeoutError(ApiClientError):
+    """Raised when an HTTP request exceeds its configured timeout."""
+
+
+class ApiHttpError(ApiClientError):
+    """Raised when the server responds with an HTTP 4xx/5xx status."""
+
+    def __init__(self, method: str, path: str, status_code: int, detail: str = "") -> None:
+        self.method = method
+        self.path = path
+        self.status_code = status_code
+        message = f"HTTP {status_code} from {method} {path}"
+        if detail:
+            message += f": {detail}"
+        super().__init__(message)
+
+
+class ApiResponseValidationError(ApiClientError):
+    """Raised when the response payload does not match the expected schema."""
+
+
+class ApiRequestValidationError(ApiClientError):
+    """Raised when request input fails validation before it is sent."""
+
+
+class ApiNotFoundError(ApiClientError):
+    """Raised when a requested resource does not exist."""

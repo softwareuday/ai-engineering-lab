@@ -29,6 +29,10 @@ class AppConfig(BaseModel):
     log_level: str = Field(default="INFO")
     debug: bool = Field(default=False)
 
+    # Day 3: API client settings
+    api_base_url: str = Field(default="https://jsonplaceholder.typicode.com", min_length=1)
+    api_timeout: float = Field(default=10.0, gt=0)
+
     @field_validator("log_level")
     @classmethod
     def _validate_log_level(cls, value: str) -> str:
@@ -47,6 +51,10 @@ class AppConfig(BaseModel):
             "environment": source.get("TOOLKIT_ENVIRONMENT", "development"),
             "log_level": source.get("TOOLKIT_LOG_LEVEL", "INFO"),
             "debug": source.get("TOOLKIT_DEBUG", "false"),
+            "api_base_url": source.get(
+                "TOOLKIT_API_BASE_URL", "https://jsonplaceholder.typicode.com"
+            ),
+            "api_timeout": source.get("TOOLKIT_API_TIMEOUT", "10.0"),
         }
         return cls.model_validate(data)
 
